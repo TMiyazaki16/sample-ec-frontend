@@ -47,6 +47,29 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      # テストはビルド・デプロイより前に実行し、失敗した時点でジョブを止める
+      # （以降のステップは実行されず、バケットは更新されない）。
+      - name: Unit tests (Vitest)
+        run: npm run test
+      
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+      
+      # E2E は MSW モックモード（npm run mock）の dev サーバーを
+      # playwright.config.ts の webServer が自動起動して実行する。実バックエンドには接続しない。
+      - name: E2E tests (Playwright)
+        run: npx playwright test
+      
+      - name: Upload Playwright report
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: playwright-report
+          path: |
+            playwright-report/
+            test-results/
+          retention-days: 7
+
       # VITE_API_BASE_URL=/api は .env.production で管理されているため、
       # ここでは環境変数を渡さない（二重管理を避ける）。
       - name: Build
