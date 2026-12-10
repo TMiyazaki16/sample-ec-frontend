@@ -66,7 +66,7 @@ const { items, totalPrice, totalItems, isEmpty, removeItem, updateQuantity } = u
 
             <div class="d-flex justify-space-between align-center mb-4">
               <span class="text-body-1 font-weight-bold">{{ t('cart.total') }}</span>
-              <span class="text-h6 font-weight-bold text-primary">
+              <span class="text-h6 font-weight-bold text-primary" data-testid="cart-total-price">
                 {{ n(totalPrice, 'currency', { currency: 'JPY' }) }}
               </span>
             </div>

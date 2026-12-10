@@ -98,6 +98,9 @@ docker rm -f sample-ec-back
 | `npm run dev` | backend | 実際のバックエンド API に接続して起動（MSW は起動しない） |
 | `npm run build` | production | 型チェック（`tsc`）後に静的ファイルを `dist/` へ出力 |
 | `npm run preview` | - | ビルド結果をローカルで配信して確認（API には接続不可。下記参照） |
+| `npm run test` | - | Vitest による単体テストを 1 回実行（下記「テスト」参照） |
+| `npm run test:watch` | - | Vitest をウォッチモードで実行 |
+| `npm run test:e2e` | development | Playwright による E2E テスト（MSW モックモードの dev サーバーを自動起動） |
 
 MSW は `npm run mock`（`import.meta.env.DEV && MODE === 'development'`）のときだけ動的 import されるため、
 `npm run dev` および本番バンドルには含まれません。
@@ -107,6 +110,58 @@ MSW は `npm run mock`（`import.meta.env.DEV && MODE === 'development'`）の�
 > プレビューサーバーにはその振り分けがないため、`/api/*` はプレビューサーバー自身に向かい
 > **API には接続できません**（画面表示とルーティングの確認用途に限られます）。
 > API を含めて動作確認する場合は `npm run dev`（バックエンド接続）または `npm run mock` を使ってください。
+
+---
+
+## テスト
+
+### 単体テスト（Vitest）
+
+```bash
+npm run test         # 1 回実行（CI と同じ）
+npm run test:watch   # ウォッチモード
+```
+
+- 設定: `vitest.config.ts`（`vite.config.ts` を merge し、エイリアス `@` と auto-import を本番と揃える）。環境は jsdom
+- テストは `tests/unit/` 配下。各テストの前に Pinia と localStorage を初期化する（`tests/unit/setup.ts`）
+
+| ファイル | カバー範囲 |
+|---|---|
+| `tests/unit/stores/cart.spec.ts` | カートストア: 追加（同一商品の数量合算）、数量変更、削除・クリア、合計点数・合計金額、localStorage への保存と復元、不正データ（壊れた JSON・不正な要素）の破棄 |
+| `tests/unit/composables/useCart.spec.ts` | `useCart`: 在庫バリデーション（在庫切れ・在庫超過）を経由した追加、ストアとの同期。合計計算などストアと重複する検証は持たない |
+| `tests/unit/components/CartItem.spec.ts` | `CartItem` コンポーネント: 表示（商品名・数量・小計）、`updateQty` / `remove` の emit、数量ボタンの無効化条件 |
+
+### E2E テスト（Playwright）
+
+**MSW モックモードが前提**です。`playwright.config.ts` の `webServer` が `npm run mock` で dev サーバー（`http://localhost:5173`）を自動起動し、
+API はすべて MSW のモック（`src/mocks/`）が応答します。実バックエンドには接続しません。
+期待値はモックのフィクスチャ（`src/mocks/fixtures/`）に依存しているため、フィクスチャを変えた場合はテストも合わせて更新してください。
+
+```bash
+npx playwright install chromium   # 初回のみ（Linux で依存ライブラリが無い場合は --with-deps）
+npm run test:e2e                  # = npx playwright test（既定は chromium）
+```
+
+chromium を起動できない環境では firefox で代替できます。
+
+```bash
+npx playwright install firefox
+E2E_FIREFOX=1 npx playwright test --project=firefox
+```
+
+| シナリオ（`tests/e2e/cart.spec.ts`） | 確認内容 |
+|---|---|
+| 商品一覧の表示 | ログイン後、モックデータの商品名が一覧に表示される |
+| カートへの追加 | 商品を追加するとヘッダーのカートバッジ件数が増え、カート画面の点数・合計金額が正しい |
+| リロード後の保持 | カートに入れた商品がページのリロード後も残る（localStorage 永続化） |
+
+- 各テストは新しいブラウザコンテキストで実行され、冒頭でモックのテストユーザー（`test@example.com`）でログインする
+- 失敗時のトレースは `test-results/`、HTML レポートは CI 実行時に `playwright-report/` へ出力される
+
+### CI
+
+`.github/workflows/deploy-frontend.yml` では、ビルド・デプロイより前に `npm run test` と Playwright（chromium）を実行します。
+テストが 1 件でも失敗するとジョブはそこで止まり、Cloud Storage へのデプロイは行われません（失敗時は Playwright のレポートを artifact として保存）。
 
 ---
 
