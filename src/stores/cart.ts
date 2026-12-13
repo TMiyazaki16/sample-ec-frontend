@@ -104,9 +104,14 @@ export const useCartStore = defineStore('cart', () => {
 
   function updateQuantity(productId: string, quantity: number) {
     const item = items.value.find(i => i.product.id === productId)
-    if (item) {
-      item.quantity = quantity
-    }
+    if (!item) return
+    // なぜ在庫超過を拒否するか（頭打ちにしないか）:
+    // 画面の＋ボタンは在庫数で無効化されるため、ここに在庫超過の値が来るのは
+    // 想定外の経路だけ。addToCart（cartService.validateStock）も超過時は
+    // カートを変えずに拒否するので、同じ振る舞いに揃える。
+    // 黙って在庫数に丸めると、呼び出し側が意図と違う数量に気付けない。
+    if (quantity > item.product.stock) return
+    item.quantity = quantity
   }
 
   function clearCart() {

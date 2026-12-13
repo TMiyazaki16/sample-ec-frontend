@@ -127,7 +127,7 @@ npm run test:watch   # ウォッチモード
 
 | ファイル | カバー範囲 |
 |---|---|
-| `tests/unit/stores/cart.spec.ts` | カートストア: 追加（同一商品の数量合算）、数量変更、削除・クリア、合計点数・合計金額、localStorage への保存と復元、不正データ（壊れた JSON・不正な要素）の破棄 |
+| `tests/unit/stores/cart.spec.ts` | カートストア: 追加（同一商品の数量合算）、数量変更（在庫ちょうどは可・在庫超過は拒否）、削除・クリア、合計点数・合計金額、localStorage への保存と復元、不正データ（壊れた JSON・不正な要素）の破棄 |
 | `tests/unit/composables/useCart.spec.ts` | `useCart`: 在庫バリデーション（在庫切れ・在庫超過・カート内数量との累計での在庫超過）を経由した追加、ストアとの同期。合計計算などストアと重複する検証は持たない |
 | `tests/unit/components/CartItem.spec.ts` | `CartItem` コンポーネント: 表示（商品名・数量・小計）、`updateQty` / `remove` の emit、数量ボタンの無効化条件 |
 
