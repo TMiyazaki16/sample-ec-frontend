@@ -44,6 +44,20 @@ describe('cart store', () => {
       expect(store.items[0].quantity).toBe(5)
     })
 
+    it('accepts a quantity exactly equal to stock', () => {
+      const store = useCartStore()
+      store.addItem(makeProduct({ id: 'a', stock: 5 }), 1)
+      store.updateQuantity('a', 5)
+      expect(store.items[0].quantity).toBe(5)
+    })
+
+    it('rejects a quantity above stock and keeps the current quantity', () => {
+      const store = useCartStore()
+      store.addItem(makeProduct({ id: 'a', stock: 5 }), 2)
+      store.updateQuantity('a', 6)
+      expect(store.items[0].quantity).toBe(2)
+    })
+
     it('ignores unknown product ids', () => {
       const store = useCartStore()
       store.addItem(makeProduct({ id: 'a' }), 1)
