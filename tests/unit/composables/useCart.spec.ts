@@ -34,6 +34,27 @@ describe('useCart', () => {
     expect(cart.items.value).toEqual([])
   })
 
+  it('accepts repeated additions whose total exactly matches stock', () => {
+    const cart = useCart()
+    const product = makeProduct({ stock: 5 })
+
+    expect(cart.addToCart(product, 3)).toEqual({ valid: true })
+    expect(cart.addToCart(product, 2)).toEqual({ valid: true })
+    expect(cart.totalItems.value).toBe(5)
+  })
+
+  it('rejects an addition when the cart total would exceed stock', () => {
+    const cart = useCart()
+    const product = makeProduct({ stock: 5 })
+
+    expect(cart.addToCart(product, 3)).toEqual({ valid: true })
+    const result = cart.addToCart(product, 3)
+
+    expect(result.valid).toBe(false)
+    expect(result.message).toBe('在庫数（5個）を超えています')
+    expect(cart.totalItems.value).toBe(3)
+  })
+
   it('exposes computed values that follow store changes made elsewhere', () => {
     const cart = useCart()
     const store = useCartStore()

@@ -24,7 +24,12 @@ export const cartService = {
     if (product.stock === 0) {
       return { valid: false, message: 'この商品は在庫がありません' }
     }
-    if (quantity > product.stock) {
+    // なぜカート内の数量も足すか:
+    // addItem は同一商品の数量を合算するため、今回分だけを在庫と比べると
+    // 繰り返し追加したときに合計が在庫を超えてしまう。
+    const cartStore = useCartStore()
+    const inCart = cartStore.items.find(i => i.product.id === product.id)?.quantity ?? 0
+    if (inCart + quantity > product.stock) {
       return {
         valid: false,
         message: `在庫数（${product.stock}個）を超えています`,
