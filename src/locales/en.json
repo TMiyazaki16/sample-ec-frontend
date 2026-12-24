@@ -13,7 +13,8 @@
     "loggingIn": "Logging in...",
     "loginError": "Invalid email or password",
     "logoutConfirm": "Are you sure you want to logout?",
-    "hint": "Test: test{'@'}example.com / password123"
+    "hint": "Test: test{'@'}example.com / password123",
+    "invalidRequest": "Please check your input"
   },
   "product": {
     "title": "Products",
@@ -61,7 +62,8 @@
   "validation": {
     "required": "This field is required",
     "invalidEmail": "Please enter a valid email address",
-    "passwordMinLength": "Password must be at least 8 characters"
+    "passwordMinLength": "Password must be at least 8 characters",
+    "passwordMaxBytes": "Password must be at most 72 bytes (72 ASCII characters, or 24 Japanese characters)"
   },
   "common": {
     "loading": "Loading...",

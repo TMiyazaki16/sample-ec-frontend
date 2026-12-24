@@ -130,6 +130,11 @@ npm run test:watch   # ウォッチモード
 | `tests/unit/stores/cart.spec.ts` | カートストア: 追加（同一商品の数量合算）、数量変更（在庫ちょうどは可・在庫超過は拒否）、削除・クリア、合計点数・合計金額、localStorage への保存と復元、不正データ（壊れた JSON・不正な要素）の破棄 |
 | `tests/unit/composables/useCart.spec.ts` | `useCart`: 在庫バリデーション（在庫切れ・在庫超過・カート内数量との累計での在庫超過）を経由した追加、ストアとの同期。合計計算などストアと重複する検証は持たない |
 | `tests/unit/components/CartItem.spec.ts` | `CartItem` コンポーネント: 表示（商品名・数量・小計）、`updateQty` / `remove` の emit、数量ボタンの無効化条件 |
+| `tests/unit/validation/loginSchema.spec.ts` | ログインのスキーマ: パスワードの上限を文字数ではなく UTF-8 のバイト数（72 バイト）で判定する（72 バイトちょうどは通り、73 バイト以上は弾く。日本語・絵文字を含む）。必須・最小文字数は従来どおり |
+| `tests/unit/locales/messages.spec.ts` | ja / en に 72 バイト上限と 400 の汎用メッセージが定義されていること |
+| `tests/unit/components/LoginForm.spec.ts` | `LoginForm` コンポーネント: 73 バイトのパスワードでは送信せずにメッセージを出し、72 バイトちょうどは `submit` を emit する |
+| `tests/unit/composables/useAuth.spec.ts` | `useAuth` のログインエラー表示: 400 はサーバーのメッセージ（無ければ汎用メッセージ）、401 は従来の「メールアドレスまたはパスワードが正しくありません」 |
+| `tests/unit/mocks/authHandlers.spec.ts` | MSW のログインモック: 72 バイト超は 400、72 バイトちょうどの誤ったパスワードは 401 |
 
 ### E2E テスト（Playwright）
 
@@ -219,7 +224,7 @@ UI プリミティブは Vuetify のコンポーネントを直接使用して�
 
 | メソッド | パス | 説明 |
 |---|---|---|
-| POST | /api/auth/login | ログイン（無効な認証情報で 401） |
+| POST | /api/auth/login | ログイン（無効な認証情報で 401、パスワードが UTF-8 で 72 バイト超なら 400。バックエンドの `@MaxUtf8Bytes(72)` に合わせている） |
 | POST | /api/auth/logout | ログアウト |
 | GET | /api/auth/me | セッション復元（トークン検証） |
 | GET | /api/products | 商品一覧（ページネーション・カテゴリフィルター対応） |
@@ -368,6 +373,6 @@ gcloud storage buckets update gs://BUCKET_NAME \
 - [x] 注文確認 → 注文完了
 - [x] 注文履歴
 - [x] 日本語 / 英語 切替（ヘッダーボタン）
-- [x] フォームバリデーション（メール形式・パスワード最小文字数）
+- [x] フォームバリデーション（メール形式・パスワード最小文字数・パスワード最大 72 バイト（UTF-8））
 - [x] API エラー・在庫切れのフィードバック表示
 - [x] レスポンシブレイアウト

@@ -1,5 +1,6 @@
 import { http, HttpResponse } from 'msw'
 import { mockUsers, VALID_PASSWORD } from '@/mocks/fixtures/users'
+import { exceedsPasswordMaxBytes } from '@/validation/fields/passwordField'
 
 export const authHandlers = [
   // POST /api/auth/login
@@ -7,6 +8,15 @@ export const authHandlers = [
   // axios インターセプターの認証エラーハンドリングを開発中に検証するため。
   http.post('/api/auth/login', async ({ request }) => {
     const body = await request.json() as { email: string; password: string }
+
+    // バックエンドの LoginRequest（@MaxUtf8Bytes(72)）に合わせ、認証より前に入力形式で 400 を返す
+    if (typeof body.password === 'string' && exceedsPasswordMaxBytes(body.password)) {
+      return HttpResponse.json(
+        { message: 'パスワードは72バイト以内で入力してください' },
+        { status: 400 }
+      )
+    }
+
     const user = mockUsers.find(u => u.email === body.email)
 
     if (!user || body.password !== VALID_PASSWORD) {

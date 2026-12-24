@@ -13,7 +13,8 @@
     "loggingIn": "ログイン中...",
     "loginError": "メールアドレスまたはパスワードが正しくありません",
     "logoutConfirm": "ログアウトしますか？",
-    "hint": "テスト用: test{'@'}example.com / password123"
+    "hint": "テスト用: test{'@'}example.com / password123",
+    "invalidRequest": "入力内容を確認してください"
   },
   "product": {
     "title": "商品一覧",
@@ -61,7 +62,8 @@
   "validation": {
     "required": "必須項目です",
     "invalidEmail": "正しいメールアドレスを入力してください",
-    "passwordMinLength": "パスワードは8文字以上で入力してください"
+    "passwordMinLength": "パスワードは8文字以上で入力してください",
+    "passwordMaxBytes": "パスワードは72バイト以内で入力してください（半角英数字なら72文字、日本語なら24文字まで）"
   },
   "common": {
     "loading": "読み込み中...",
