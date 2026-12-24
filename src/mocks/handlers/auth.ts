@@ -7,6 +7,18 @@ export const authHandlers = [
   // axios インターセプターの認証エラーハンドリングを開発中に検証するため。
   http.post('/api/auth/login', async ({ request }) => {
     const body = await request.json() as { email: string; password: string }
+
+    // バックエンドの LoginRequest（@MaxUtf8Bytes(72)）に合わせ、認証より前に入力形式で 400 を返す。
+    // なぜ画面側の passwordField の判定を使わないか:
+    // モックはバックエンドの仕様を写すもの。画面側の判定を流用すると、画面側の不具合をモックも再現してしまい、
+    // テストで食い違いに気づけない。
+    if (typeof body.password === 'string' && new TextEncoder().encode(body.password).length > 72) {
+      return HttpResponse.json(
+        { message: 'パスワードは72バイト以内で入力してください' },
+        { status: 400 }
+      )
+    }
+
     const user = mockUsers.find(u => u.email === body.email)
 
     if (!user || body.password !== VALID_PASSWORD) {
